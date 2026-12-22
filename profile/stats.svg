@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="467" height="220"
  viewBox="0 0 467 220" role="img" aria-labelledby="title desc">
-<title id="title">Reza Rahmani&#x27;s GitHub Stats</title><desc id="desc">Total Stars Earned: 43, Total Contributions: 802, Total Commits: 422, Total PRs: 17, Total Issues: 0, Contributed to (last year): 13, Rank: B-</desc>
+<title id="title">Reza Rahmani&#x27;s GitHub Stats</title><desc id="desc">Total Stars Earned: 49, Total Contributions: 803, Total Commits: 422, Total PRs: 17, Total Issues: 0, Contributed to (last year): 13, Rank: B-</desc>
 <style>
   text {font-family:'Segoe UI', Ubuntu, sans-serif; fill:#38bdae}
   .title {font-size:18px; font-weight:600; fill:#70a5fd}
@@ -16,10 +16,10 @@
 <text x="25" y="35" class="title">Reza Rahmani&#x27;s GitHub Stats</text>
 <g class="row stat" transform="translate(25 55)" style="animation-delay:0ms">
 <path class="icon" d="M8 1l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.4l-4.5 2.4.9-5L.8 6.3l5-.7Z"/>
-<text x="25" y="13">Total Stars Earned:</text><text x="245" y="13">43</text></g>
+<text x="25" y="13">Total Stars Earned:</text><text x="245" y="13">49</text></g>
 <g class="row stat" transform="translate(25 80)" style="animation-delay:75ms">
 <path class="icon" d="M8 1a7 7 0 1 0 .01 0M8 5v6M5 8h6"/>
-<text x="25" y="13">Total Contributions:</text><text x="245" y="13">802</text></g>
+<text x="25" y="13">Total Contributions:</text><text x="245" y="13">803</text></g>
 <g class="row stat" transform="translate(25 105)" style="animation-delay:150ms">
 <path class="icon" d="M1 2v4h4M1.5 6a6.7 6.7 0 1 1 .2 4M8 4v4l3 2"/>
 <text x="25" y="13">Total Commits:</text><text x="245" y="13">422</text></g>
@@ -35,6 +35,6 @@
 <g transform="translate(382 124)">
 <g stroke="#70a5fd" stroke-width="6" fill="none">
 <circle r="40" opacity=".2"/>
-<circle r="40" transform="rotate(-90)" stroke-linecap="round" stroke-dasharray="74.77 252"/>
+<circle r="40" transform="rotate(-90)" stroke-linecap="round" stroke-dasharray="77.50 252"/>
 </g><text y="8" text-anchor="middle" font-size="24" font-weight="800">B-</text></g>
 </svg>
