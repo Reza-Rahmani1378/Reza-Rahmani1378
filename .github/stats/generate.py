@@ -75,9 +75,10 @@ def repositories(author, private):
       query($cursor: String, $privacy: RepositoryPrivacy!, $private: Boolean!, $author: ID!) {
         viewer {
           repositories(first: 20, after: $cursor, ownerAffiliations: [OWNER],
-                       privacy: $privacy, isFork: false) {
+                       privacy: $privacy) {
             pageInfo { endCursor hasNextPage }
             nodes {
+              isFork
               stargazerCount
               languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
                 edges { size node { name color } }
@@ -113,6 +114,9 @@ def collect(login):
     for private in (False, True):
         for repo in repositories(user["id"], private):
             stars += repo["stargazerCount"]
+            # Count all earned stars. Forks can duplicate upstream code and commit history.
+            if repo["isFork"]:
+                continue
             if private and repo["defaultBranchRef"]:
                 private_commits += repo["defaultBranchRef"]["target"]["history"]["totalCount"]
             for edge in repo["languages"]["edges"]:
