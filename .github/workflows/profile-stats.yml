@@ -1,0 +1,38 @@
+name: Daily profile stats
+
+on:
+  schedule:
+    - cron: '17 0 * * *' # 03:47 in Tehran
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile-stats
+
+jobs:
+  update:
+    if: github.repository == 'Reza-Rahmani1378/Reza-Rahmani1378' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Calculate aggregate profile statistics
+        env:
+          STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
+        run: python3 .github/stats/generate.py
+
+      - name: Publish only the two profile cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- profile/stats.svg profile/top-langs.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Refresh GitHub profile cards'
+          gh auth setup-git
+          git push origin HEAD:main
