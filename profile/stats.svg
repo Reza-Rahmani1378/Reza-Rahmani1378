@@ -1,40 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="467" height="220"
- viewBox="0 0 467 220" role="img" aria-labelledby="title desc">
-<title id="title">Reza Rahmani&#x27;s GitHub Stats</title><desc id="desc">Total Stars Earned: 49, Total Contributions: 811, Total Commits: 424, Total PRs: 21, Total Issues: 0, Contributed to (last year): 19, Rank: B-</desc>
-<style>
-  text {font-family:'Segoe UI', Ubuntu, sans-serif; fill:#38bdae}
-  .title {font-size:18px; font-weight:600; fill:#70a5fd}
-  .stat {font-size:14px; font-weight:600}
-  .lang {font-size:11px}
-  .icon {fill:none; stroke:#bf91f3; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round}
-  @media (prefers-reduced-motion:no-preference) {
-    .row {animation:appear .45s ease-out backwards}
-    @keyframes appear {from {opacity:0} to {opacity:1}}
-  }
-</style>
-<rect width="100%" height="100%" rx="5" fill="#1a1b27"/>
-<text x="25" y="35" class="title">Reza Rahmani&#x27;s GitHub Stats</text>
-<g class="row stat" transform="translate(25 55)" style="animation-delay:0ms">
-<path class="icon" d="M8 1l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.4l-4.5 2.4.9-5L.8 6.3l5-.7Z"/>
-<text x="25" y="13">Total Stars Earned:</text><text x="245" y="13">49</text></g>
-<g class="row stat" transform="translate(25 80)" style="animation-delay:75ms">
-<path class="icon" d="M8 1a7 7 0 1 0 .01 0M8 5v6M5 8h6"/>
-<text x="25" y="13">Total Contributions:</text><text x="245" y="13">811</text></g>
-<g class="row stat" transform="translate(25 105)" style="animation-delay:150ms">
-<path class="icon" d="M1 2v4h4M1.5 6a6.7 6.7 0 1 1 .2 4M8 4v4l3 2"/>
-<text x="25" y="13">Total Commits:</text><text x="245" y="13">424</text></g>
-<g class="row stat" transform="translate(25 130)" style="animation-delay:225ms">
-<path class="icon" d="M3 5v6M3 1a2 2 0 1 0 .01 0M3 11a2 2 0 1 0 .01 0M13 11a2 2 0 1 0 .01 0M13 11V6q0-3-3-3H8m2-2L8 3l2 2"/>
-<text x="25" y="13">Total PRs:</text><text x="245" y="13">21</text></g>
-<g class="row stat" transform="translate(25 155)" style="animation-delay:300ms">
-<path class="icon" d="M8 1a7 7 0 1 0 .01 0M8 5v3.5m0 3v.2"/>
-<text x="25" y="13">Total Issues:</text><text x="245" y="13">0</text></g>
-<g class="row stat" transform="translate(25 180)" style="animation-delay:375ms">
-<path class="icon" d="M3 14V3q0-2 2-2h8v13H9M3 14q0-3 2-3h8M6 4v4"/>
-<text x="25" y="13">Contributed to (last year):</text><text x="245" y="13">19</text></g>
-<g transform="translate(382 124)">
-<g stroke="#70a5fd" stroke-width="6" fill="none">
-<circle r="40" opacity=".2"/>
-<circle r="40" transform="rotate(-90)" stroke-linecap="round" stroke-dasharray="80.22 252"/>
-</g><text y="8" text-anchor="middle" font-size="24" font-weight="800">B-</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="338"
+ viewBox="0 0 396 338" role="img" aria-labelledby="title desc">
+<title id="title">All-time contributions</title><desc id="desc">819 public and private contributions. 2020: 1, 2021: 44, 2022: 277, 2023: 114, 2024: 6, 2025: 277, 2026: 100. Profile rank: B-. Updated 2026-12-23 UTC.</desc>
+<defs>
+  <linearGradient id="activity" x2="0" y2="1">
+    <stop stop-color="#5ce1c7"/><stop offset="1" stop-color="#207d86"/>
+  </linearGradient>
+  <linearGradient id="latest" x2="0" y2="1">
+    <stop stop-color="#b7a3ff"/><stop offset="1" stop-color="#6856c8"/>
+  </linearGradient>
+</defs>
+<rect x=".5" y=".5" width="395" height="337" rx="16" fill="#101923" stroke="#293c4b"/>
+<g font-family="'Segoe UI', Ubuntu, Arial, sans-serif">
+<text x="22" y="35" fill="#eaf2ff" font-size="17" font-weight="650" text-anchor="start">All-time contributions</text>
+<text x="21" y="82" fill="#60e3cc" font-size="42" font-weight="700" text-anchor="start">819</text>
+<text x="23" y="107" fill="#aec1d6" font-size="13" font-weight="500" text-anchor="start">2020 – 2026  ·  Public + private</text>
+<g fill="none" stroke-width="5" transform="translate(333 57)">
+<circle r="32" stroke="#29364b"/>
+<circle r="32" stroke="#b5a2ff" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="66.20 202"/></g>
+<text x="333" y="65" fill="#d4c9ff" font-size="23" font-weight="700" text-anchor="middle">B-</text>
+<text x="333" y="108" fill="#aec1d6" font-size="12" font-weight="550" text-anchor="middle">Rank</text>
+<path d="M22 258H374" stroke="#283847" stroke-dasharray="3 4"/>
+<path d="M22 204H374" stroke="#283847" stroke-dasharray="3 4"/>
+<path d="M22 150H374" stroke="#283847" stroke-dasharray="3 4"/>
+<rect x="33.14" y="255" width="28" height="3" rx="1.5" fill="url(#activity)"/>
+<text x="47.14" y="246" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">1</text>
+<text x="47.14" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2020</text>
+<rect x="83.43" y="241" width="28" height="17" rx="5" fill="url(#activity)"/>
+<text x="97.43" y="232" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">44</text>
+<text x="97.43" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2021</text>
+<rect x="133.71" y="150" width="28" height="108" rx="5" fill="url(#activity)"/>
+<text x="147.71" y="141" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">277</text>
+<text x="147.71" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2022</text>
+<rect x="184.0" y="214" width="28" height="44" rx="5" fill="url(#activity)"/>
+<text x="198.0" y="205" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">114</text>
+<text x="198.0" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2023</text>
+<rect x="234.29" y="255" width="28" height="3" rx="1.5" fill="url(#activity)"/>
+<text x="248.29" y="246" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">6</text>
+<text x="248.29" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2024</text>
+<rect x="284.57" y="150" width="28" height="108" rx="5" fill="url(#activity)"/>
+<text x="298.57" y="141" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">277</text>
+<text x="298.57" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2025</text>
+<rect x="334.86" y="219" width="28" height="39" rx="5" fill="url(#latest)"/>
+<text x="348.86" y="210" fill="#eaf2ff" font-size="13" font-weight="650" text-anchor="middle">100</text>
+<text x="348.86" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2026</text>
+<path d="M22 298H374" stroke="#293b4a"/>
+<circle cx="26" cy="318" r="3.5" fill="#5ce1c7"/>
+<text x="37" y="323" fill="#b2c5da" font-size="12" font-weight="500" text-anchor="start">Updated 23 Dec 2026 UTC</text>
+<text x="374" y="323" fill="#b2c5da" font-size="12" font-weight="500" text-anchor="end">GitHub Actions</text>
+</g>
 </svg>
