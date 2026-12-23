@@ -1,5 +1,6 @@
 """Calculate aggregate profile cards with GitHub's API and the Python standard library."""
 from collections import Counter
+from datetime import datetime, timezone
 from html import escape
 import json
 import os
@@ -45,12 +46,12 @@ def account(login):
         viewer { login }
         user(login: $login) {
           id
+          createdAt
           followers { totalCount }
           pullRequests { totalCount }
+          merged: pullRequests(states: [MERGED]) { totalCount }
           issues { totalCount }
-          repositoriesContributedTo(first: 1, includeUserRepositories: true,
-            contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]) { totalCount }
-          contributionsCollection { contributionYears totalPullRequestReviewContributions }
+          contributionsCollection { contributionYears }
         }
       }""", login=login)
     if user["viewer"]["login"].lower() != login.lower():
@@ -58,15 +59,43 @@ def account(login):
     return user["user"]
 
 
-def contributions(login, years):
-    # GitHub's calendar already includes private contributions. Do not add them twice.
-    fields = " ".join(
-        f'y{y}: contributionsCollection(from:"{y}-01-01T00:00:00Z",'
-        f'to:"{y}-12-31T23:59:59Z") {{ contributionCalendar {{ totalContributions }} }}'
-        for y in years
-    )
-    result = graphql("query($login:String!){user(login:$login){" + fields + "}}", login=login)
-    return sum(year["contributionCalendar"]["totalContributions"] for year in result["user"].values())
+def contributions(login, user, today):
+    # Include quiet years too. GitHub limits each collection to one year.
+    first = min([int(user["createdAt"][:4]), *user["contributionsCollection"]["contributionYears"]])
+    by_year = {}
+    reviews = 0
+    repo_ids = set()
+    truncated = False
+    for year in range(first, today.year + 1):
+        row = graphql("""
+          query($login: String!, $start: DateTime!, $end: DateTime!) {
+            user(login: $login) {
+              contributionsCollection(from: $start, to: $end) {
+                contributionCalendar { totalContributions }
+                totalPullRequestReviewContributions
+                commits: commitContributionsByRepository(maxRepositories: 100) { repository { id } }
+                issues: issueContributionsByRepository(maxRepositories: 100) { repository { id } }
+                prs: pullRequestContributionsByRepository(maxRepositories: 100) { repository { id } }
+                reviews: pullRequestReviewContributionsByRepository(maxRepositories: 100) { repository { id } }
+                created: repositoryContributions(first: 100) {
+                  nodes { repository { id } }
+                  pageInfo { hasNextPage }
+                }
+              }
+            }
+          }""", login=login, start=f"{year}-01-01T00:00:00Z",
+          end=f"{year}-12-31T23:59:59Z")["user"]["contributionsCollection"]
+        # The calendar already includes private contributions. Never add them a second time.
+        by_year[year] = row["contributionCalendar"]["totalContributions"]
+        reviews += row["totalPullRequestReviewContributions"]
+        # Deduplicate across contribution types AND across years. Never publish repository IDs.
+        for key in ("commits", "issues", "prs", "reviews"):
+            truncated |= len(row[key]) == 100
+            repo_ids.update(item["repository"]["id"] for item in row[key])
+        truncated |= row["created"]["pageInfo"]["hasNextPage"]
+        repo_ids.update(item["repository"]["id"] for item in row["created"]["nodes"])
+    count = str(len(repo_ids)) + ("+" if truncated else "")
+    return by_year, reviews, count
 
 
 def repositories(author, private):
@@ -102,10 +131,9 @@ def repositories(author, private):
         args["cursor"] = page["pageInfo"]["endCursor"]
 
 
-def collect(login):
+def collect(login, today):
     user = account(login)
-    activity = user["contributionsCollection"]
-    total = contributions(login, activity["contributionYears"])
+    by_year, reviews, repo_count = contributions(login, user, today)
     # Keep the existing all-time public search, including public work outside owned repos.
     public = request(f"search/commits?q=author:{login}+is:public&per_page=1")["total_count"]
     sizes = Counter()
@@ -125,15 +153,19 @@ def collect(login):
                 colors[name] = edge["node"]["color"] or "#8b949e"
     if not sizes or not private_commits or not public:
         raise SystemExit("Missing language or commit totals. Check private repository read access.")
-    stats = [stars, total, public + private_commits, user["pullRequests"]["totalCount"],
-             user["issues"]["totalCount"], user["repositoriesContributedTo"]["totalCount"]]
-    rank = ranking(stats, activity["totalPullRequestReviewContributions"], user["followers"]["totalCount"])
-    return stats, rank, [(name, size, colors[name]) for name, size in sizes.most_common(6)]
+    stats = {"Stars earned": stars, "Commits": public + private_commits,
+             "Pull requests": user["pullRequests"]["totalCount"], "Repositories": repo_count,
+             "Issues": user["issues"]["totalCount"], "Merged PRs": user["merged"]["totalCount"]}
+    rank = ranking(stars, stats["Commits"], stats["Pull requests"], stats["Issues"],
+                   reviews, user["followers"]["totalCount"])
+    languages = [(name, size, colors[name]) for name, size in sizes.most_common()]
+    if len(languages) > 6:
+        languages = languages[:5] + [("Other", sum(size for _, size, _ in languages[5:]), "#8697ae")]
+    return by_year, stats, rank, languages
 
 
-# Rank formula and Tokyo Night colors from github-stats-extended (MIT, see LICENSE).
-def ranking(stats, reviews, followers):
-    stars, _, commits, prs, issues, _ = stats
+# Rank formula from github-stats-extended (MIT, see LICENSE).
+def ranking(stars, commits, prs, issues, reviews, followers):
     score = sum(w * (1 - 2 ** (-x / m)) for w, x, m in
                 [(2, commits, 1000), (3, prs, 50), (1, issues, 25), (1, reviews, 2)])
     score += 4 * stars / (stars + 50) + followers / (followers + 10)
@@ -143,80 +175,116 @@ def ranking(stats, reviews, followers):
     return next(grade for grade, limit in zip(grades, cutoffs) if percentile <= limit), score / 12
 
 
-def card(width, height, title, description, body):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"
- viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
+def text(x, y, label, size=14, color="#eaf2ff", weight=500, anchor="start"):
+    return (f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" '
+            f'font-weight="{weight}" text-anchor="{anchor}">{escape(str(label))}</text>')
+
+
+def card(title, description, body, height=338):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="396" height="{height}"
+ viewBox="0 0 396 {height}" role="img" aria-labelledby="title desc">
 <title id="title">{escape(title)}</title><desc id="desc">{escape(description)}</desc>
-<style>
-  text {{font-family:'Segoe UI', Ubuntu, sans-serif; fill:#38bdae}}
-  .title {{font-size:18px; font-weight:600; fill:#70a5fd}}
-  .stat {{font-size:14px; font-weight:600}}
-  .lang {{font-size:11px}}
-  .icon {{fill:none; stroke:#bf91f3; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round}}
-  @media (prefers-reduced-motion:no-preference) {{
-    .row {{animation:appear .45s ease-out backwards}}
-    @keyframes appear {{from {{opacity:0}} to {{opacity:1}}}}
-  }}
-</style>
-<rect width="100%" height="100%" rx="5" fill="#1a1b27"/>
-<text x="25" y="35" class="title">{escape(title)}</text>
+<defs>
+  <linearGradient id="activity" x2="0" y2="1">
+    <stop stop-color="#5ce1c7"/><stop offset="1" stop-color="#207d86"/>
+  </linearGradient>
+  <linearGradient id="latest" x2="0" y2="1">
+    <stop stop-color="#b7a3ff"/><stop offset="1" stop-color="#6856c8"/>
+  </linearGradient>
+</defs>
+<rect x=".5" y=".5" width="395" height="{height - 1}" rx="16" fill="#101923" stroke="#293c4b"/>
+<g font-family="'Segoe UI', Ubuntu, Arial, sans-serif">
 {body}
+</g>
 </svg>
 """
 
 
-def stats_card(stats, rank):
-    labels = ["Total Stars Earned", "Total Contributions", "Total Commits",
-              "Total PRs", "Total Issues", "Contributed to (last year)"]
-    icons = [
-        "M8 1l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.4l-4.5 2.4.9-5L.8 6.3l5-.7Z",
-        "M8 1a7 7 0 1 0 .01 0M8 5v6M5 8h6",
-        "M1 2v4h4M1.5 6a6.7 6.7 0 1 1 .2 4M8 4v4l3 2",
-        "M3 5v6M3 1a2 2 0 1 0 .01 0M3 11a2 2 0 1 0 .01 0M13 11a2 2 0 1 0 .01 0M13 11V6q0-3-3-3H8m2-2L8 3l2 2",
-        "M8 1a7 7 0 1 0 .01 0M8 5v3.5m0 3v.2",
-        "M3 14V3q0-2 2-2h8v13H9M3 14q0-3 2-3h8M6 4v4",
-    ]
+def stats_card(by_year, rank, today):
     grade, fraction = rank
-    body = []
-    for i, (label, value, icon) in enumerate(zip(labels, stats, icons)):
-        body.append(f'''<g class="row stat" transform="translate(25 {55 + 25*i})" style="animation-delay:{i*75}ms">
-<path class="icon" d="{icon}"/>
-<text x="25" y="13">{label}:</text><text x="245" y="13">{value:,}</text></g>''')
-    body.append(f'''<g transform="translate(382 124)">
-<g stroke="#70a5fd" stroke-width="6" fill="none">
-<circle r="40" opacity=".2"/>
-<circle r="40" transform="rotate(-90)" stroke-linecap="round" stroke-dasharray="{251.33*fraction:.2f} 252"/>
-</g><text y="8" text-anchor="middle" font-size="24" font-weight="800">{grade}</text></g>''')
-    desc = ", ".join(f"{k}: {v}" for k, v in zip(labels, stats))
-    return card(467, 220, "Reza Rahmani's GitHub Stats", f"{desc}, Rank: {grade}", "\n".join(body))
+    total = sum(by_year.values())
+    years = list(by_year)
+    # Split longer histories into rows and preserve one scale across all years.
+    rows = (len(years) + 7) // 8
+    columns = (len(years) + rows - 1) // rows
+    height = 338 + (rows - 1) * 170
+    body = [
+        text(22, 35, "All-time contributions", 17, weight=650),
+        text(21, 82, f"{total:,}", 42, "#60e3cc", 700),
+        text(23, 107, f"{years[0]} – {years[-1]}  ·  Public + private", 13, "#aec1d6"),
+        '<g fill="none" stroke-width="5" transform="translate(333 57)">',
+        '<circle r="32" stroke="#29364b"/>',
+        f'<circle r="32" stroke="#b5a2ff" stroke-linecap="round" transform="rotate(-90)" '
+        f'stroke-dasharray="{201.062 * fraction:.2f} 202"/></g>',
+        text(333, 65, grade, 23, "#d4c9ff", 700, "middle"),
+        text(333, 108, "Rank", 12, "#aec1d6", 550, "middle"),
+    ]
+    maximum = max(1, max(by_year.values()))
+    for row in range(rows):
+        subset = years[row*columns:(row+1)*columns]
+        baseline = 258 + row * 170
+        for level in range(3):
+            y = baseline - 54 * level
+            body.append(f'<path d="M22 {y}H374" stroke="#283847" stroke-dasharray="3 4"/>')
+        for i, year in enumerate(subset):
+            x = round(22 + 352 * (i + .5) / len(subset), 2)
+            count = by_year[year]
+            bar = max(3, round(108 * count / maximum)) if count else 0
+            fill = "latest" if year == years[-1] else "activity"
+            if bar:
+                body.append(f'<rect x="{x-14}" y="{baseline-bar}" width="28" height="{bar}" '
+                            f'rx="{min(5, bar / 2)}" fill="url(#{fill})"/>')
+            body.append(text(x, baseline-bar-9, f"{count:,}", 13, weight=650, anchor="middle"))
+            body.append(text(x, baseline+22, year, 13, "#b2c5da", anchor="middle"))
+    body += [
+        f'<path d="M22 {height-40}H374" stroke="#293b4a"/>',
+        f'<circle cx="26" cy="{height-20}" r="3.5" fill="#5ce1c7"/>',
+        text(37, height-15, f"Updated {today:%d %b %Y} UTC", 12, "#b2c5da"),
+        text(374, height-15, "GitHub Actions", 12, "#b2c5da", anchor="end"),
+    ]
+    history = ", ".join(f"{y}: {n}" for y, n in by_year.items())
+    return card("All-time contributions", f"{total:,} public and private contributions. {history}. "
+                f"Profile rank: {grade}. Updated {today} UTC.", "\n".join(body), height)
 
 
-def language_card(languages):
+def language_card(stats, languages, height=338):
+    body = [text(22, 35, "GitHub stats", 17, weight=650)]
+    labels = []
+    for i, (label, value) in enumerate(stats.items()):
+        x, y = 22 + 121 * (i % 3), 73 + 61 * (i // 3)
+        display = f"{value:,}" if isinstance(value, int) else value
+        labels.append(f"{label}: {display}")
+        body.append(text(x, y, display, 23, "#eaf2ff", 650))
+        body.append(text(x, y+19, label, 13, "#b2c5da"))
+    body += [
+        '<path d="M22 174H374" stroke="#293b4a"/>',
+        text(22, 201, "Languages", 16, weight=650),
+        '<clipPath id="bar"><rect x="22" y="214" width="352" height="10" rx="5"/></clipPath>',
+    ]
     total = sum(size for _, size, _ in languages)
-    segments, items, labels = [], [], []
-    left = 0
+    offset = 22
     for i, (name, size, color) in enumerate(languages):
         if not re.fullmatch(r"#[a-fA-F0-9]{6}", color):
             color = "#8b949e"
         ratio = size / total
         labels.append(f"{name} {ratio:.2%}")
-        width = 250 * ratio
-        segments.append(f'<rect x="{left:.2f}" width="{width:.2f}" height="8" fill="{color}"/>')
-        left += width
-        x, y = 25 + 133 * (i // 3), 85 + 25 * (i % 3)
-        items.append(f'''<g class="row" transform="translate({x} {y})">
-<circle cx="5" r="5" fill="{color}"/>
-<text x="15" y="4" class="lang">{escape(labels[-1])}</text></g>''')
-    body = ['<clipPath id="bar"><rect width="250" height="8" rx="4"/></clipPath>',
-            '<g transform="translate(25 55)" clip-path="url(#bar)">', *segments, '</g>', *items]
-    return card(300, 165, "Most Used Languages", ", ".join(labels), "\n".join(body))
+        width = 352 * ratio
+        body.append(f'<rect clip-path="url(#bar)" x="{offset:.3f}" y="214" width="{width:.3f}" '
+                    f'height="10" fill="{color}"/>')
+        offset += width
+        x, y = 27 + 185 * (i % 2), 252 + 29 * (i // 2)
+        body.append(f'<circle cx="{x}" cy="{y-4}" r="5" fill="{color}"/>')
+        body.append(text(x+12, y, name if len(name) <= 13 else name[:12]+"…", 13))
+        body.append(text(x+162, y, f"{ratio:.1%}", 13, "#b2c5da", anchor="end"))
+    return card("GitHub stats and languages", ", ".join(labels), "\n".join(body), height)
 
 
 if __name__ == "__main__":
-    stats, rank, languages = collect(os.environ["GITHUB_REPOSITORY_OWNER"])
+    today = datetime.now(timezone.utc).date()
+    yearly, stats, rank, languages = collect(os.environ["GITHUB_REPOSITORY_OWNER"], today)
     output = Path("profile")
     output.mkdir(exist_ok=True)
-    for filename, svg in [("stats.svg", stats_card(stats, rank)),
-                          ("top-langs.svg", language_card(languages))]:
+    for filename, svg in [("stats.svg", stats_card(yearly, rank, today)),
+                          ("top-langs.svg", language_card(stats, languages))]:
         ElementTree.fromstring(svg)
         (output / filename).write_text(svg, encoding="utf-8")
