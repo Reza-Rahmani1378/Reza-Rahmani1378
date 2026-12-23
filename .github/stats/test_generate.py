@@ -1,4 +1,5 @@
 from datetime import date
+from io import BytesIO
 from unittest import TestCase
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
@@ -7,6 +8,19 @@ import generate
 
 
 class ProfileTests(TestCase):
+    def test_calendar_uses_one_verified_total_and_never_sends_credentials(self):
+        page = b'''<h2 id="js-contribution-activity-description">3 contributions in 2025</h2>
+            <div data-from="2025-01-01 00:00:00 UTC" data-to="2025-12-31 23:59:59 UTC">
+            <span>1 contribution on May 4th.</span><span>2 contributions on May 5th.</span></div>'''
+        with patch.object(generate, "urlopen", return_value=BytesIO(page)) as fetch:
+            self.assertEqual(generate.calendar_total("user", 2025, 2), 3)
+            self.assertFalse(fetch.call_args.args[0].has_header("Authorization"))
+        for invalid in [page.replace(b"2025", b"2026"), page.replace(b"2 contributions", b"1 contribution")]:
+            with patch.object(generate, "urlopen", return_value=BytesIO(invalid)), patch("builtins.print"):
+                self.assertEqual(generate.calendar_total("user", 2025, 2), 2)
+        with patch.object(generate, "urlopen", side_effect=TimeoutError), patch("builtins.print"):
+            self.assertEqual(generate.calendar_total("user", 2025, 2), 2)
+
     def test_all_years_including_inactive_year_and_private_totals(self):
         dates = []
         repo = {"repository": {"id": "private-id"}}
@@ -24,7 +38,8 @@ class ProfileTests(TestCase):
         account = {"createdAt": "2024-12-02T11:00:00Z",
                    "contributionsCollection": {"contributionYears": [2026, 2024]}}
         today = date(2026, 2, 4)
-        with patch.object(generate, "graphql", query):
+        with patch.object(generate, "graphql", query), \
+                patch.object(generate, "calendar_total", lambda login, year, value: value):
             yearly, reviews, repos = generate.contributions("user", account, today)
         self.assertEqual(dates, [(f"{y}-01-01T00:00:00Z", f"{y}-12-31T23:59:59Z")
                                  for y in [2024, 2025, 2026]])

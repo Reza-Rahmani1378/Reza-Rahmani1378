@@ -1,6 +1,7 @@
 """Calculate aggregate profile cards with GitHub's API and the Python standard library."""
 from collections import Counter
 from datetime import datetime, timezone
+from http.client import HTTPException
 from html import escape
 import json
 import os
@@ -59,6 +60,28 @@ def account(login):
     return user["user"]
 
 
+def calendar_total(login, year, api_total):
+    # Match the yearly graph a profile visitor sees. A scoped token can miss
+    # activity that GitHub aggregates anonymously on the profile. No token here.
+    url = f"https://github.com/users/{login}/contributions?from={year}-01-01&to={year}-12-31"
+    try:
+        req = Request(url, headers={"Accept": "text/html", "Accept-Language": "en"})
+        with urlopen(req, timeout=15) as response:
+            page = response.read().decode("utf-8")
+        title = re.search(r'id="js-contribution-activity-description"[^>]*>\s*'
+                          rf'([\d,]+)\s+contributions?\s+in\s+{year}\s*</h2>', page)
+        if (title and f'data-from="{year}-01-01 00:00:00 UTC"' in page
+                and f'data-to="{year}-12-31 23:59:59 UTC"' in page):
+            total = int(title[1].replace(",", ""))
+            days = re.findall(r'>([\d,]+) contributions? on [^<]+<', page)
+            if total == sum(int(d.replace(",", "")) for d in days):
+                return total
+    except (OSError, HTTPException, ValueError):
+        pass
+    print(f"::warning::Cannot verify the {year} profile calendar. Using GitHub GraphQL.")
+    return api_total
+
+
 def contributions(login, user, today):
     # Include quiet years too. GitHub limits each collection to one year.
     first = min([int(user["createdAt"][:4]), *user["contributionsCollection"]["contributionYears"]])
@@ -86,7 +109,7 @@ def contributions(login, user, today):
           }""", login=login, start=f"{year}-01-01T00:00:00Z",
           end=f"{year}-12-31T23:59:59Z")["user"]["contributionsCollection"]
         # The calendar already includes private contributions. Never add them a second time.
-        by_year[year] = row["contributionCalendar"]["totalContributions"]
+        by_year[year] = calendar_total(login, year, row["contributionCalendar"]["totalContributions"])
         reviews += row["totalPullRequestReviewContributions"]
         # Deduplicate across contribution types AND across years. Never publish repository IDs.
         for key in ("commits", "issues", "prs", "reviews"):
