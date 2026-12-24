@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="396" height="338"
  viewBox="0 0 396 338" role="img" aria-labelledby="title desc">
-<title id="title">GitHub stats and languages</title><desc id="desc">Stars earned: 49, Commits: 427, Pull requests: 25, Repositories: 58, Issues: 0, Merged PRs: 19, Java 91.36%, Jinja 1.81%, TypeScript 1.75%, Shell 1.44%, Go 1.17%, Other 2.46%</desc>
+<title id="title">GitHub stats and languages</title><desc id="desc">Stars earned: 49, Commits: 429, Pull requests: 28, Repositories: 60, Issues: 0, Merged PRs: 20, Java 91.38%, Jinja 1.81%, TypeScript 1.75%, Shell 1.44%, Go 1.17%, Other 2.46%</desc>
 <defs>
   <linearGradient id="activity" x2="0" y2="1">
     <stop stop-color="#5ce1c7"/><stop offset="1" stop-color="#207d86"/>
@@ -14,40 +14,40 @@
 <text x="22" y="35" fill="#eaf2ff" font-size="17" font-weight="650" text-anchor="start">GitHub stats</text>
 <text x="22" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">49</text>
 <text x="22" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Stars earned</text>
-<text x="143" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">427</text>
+<text x="143" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">429</text>
 <text x="143" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Commits</text>
-<text x="264" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">25</text>
+<text x="264" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">28</text>
 <text x="264" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Pull requests</text>
-<text x="22" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">58</text>
+<text x="22" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">60</text>
 <text x="22" y="153" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Repositories</text>
 <text x="143" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">0</text>
 <text x="143" y="153" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Issues</text>
-<text x="264" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">19</text>
+<text x="264" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">20</text>
 <text x="264" y="153" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Merged PRs</text>
 <path d="M22 174H374" stroke="#293b4a"/>
 <text x="22" y="201" fill="#eaf2ff" font-size="16" font-weight="650" text-anchor="start">Languages</text>
 <clipPath id="bar"><rect x="22" y="214" width="352" height="10" rx="5"/></clipPath>
-<rect clip-path="url(#bar)" x="22.000" y="214" width="321.603" height="10" fill="#b07219"/>
+<rect clip-path="url(#bar)" x="22.000" y="214" width="321.651" height="10" fill="#b07219"/>
 <circle cx="27" cy="248" r="5" fill="#b07219"/>
 <text x="39" y="252" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">Java</text>
 <text x="189" y="252" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">91.4%</text>
-<rect clip-path="url(#bar)" x="343.603" y="214" width="6.382" height="10" fill="#a52a22"/>
+<rect clip-path="url(#bar)" x="343.651" y="214" width="6.372" height="10" fill="#a52a22"/>
 <circle cx="212" cy="248" r="5" fill="#a52a22"/>
 <text x="224" y="252" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">Jinja</text>
 <text x="374" y="252" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">1.8%</text>
-<rect clip-path="url(#bar)" x="349.986" y="214" width="6.161" height="10" fill="#3178c6"/>
+<rect clip-path="url(#bar)" x="350.023" y="214" width="6.152" height="10" fill="#3178c6"/>
 <circle cx="27" cy="277" r="5" fill="#3178c6"/>
 <text x="39" y="281" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">TypeScript</text>
-<text x="189" y="281" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">1.8%</text>
-<rect clip-path="url(#bar)" x="356.147" y="214" width="5.074" height="10" fill="#89e051"/>
+<text x="189" y="281" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">1.7%</text>
+<rect clip-path="url(#bar)" x="356.175" y="214" width="5.066" height="10" fill="#89e051"/>
 <circle cx="212" cy="277" r="5" fill="#89e051"/>
 <text x="224" y="281" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">Shell</text>
 <text x="374" y="281" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">1.4%</text>
-<rect clip-path="url(#bar)" x="361.221" y="214" width="4.119" height="10" fill="#00ADD8"/>
+<rect clip-path="url(#bar)" x="361.241" y="214" width="4.113" height="10" fill="#00ADD8"/>
 <circle cx="27" cy="306" r="5" fill="#00ADD8"/>
 <text x="39" y="310" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">Go</text>
 <text x="189" y="310" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">1.2%</text>
-<rect clip-path="url(#bar)" x="365.340" y="214" width="8.660" height="10" fill="#8697ae"/>
+<rect clip-path="url(#bar)" x="365.354" y="214" width="8.646" height="10" fill="#8697ae"/>
 <circle cx="212" cy="306" r="5" fill="#8697ae"/>
 <text x="224" y="310" fill="#eaf2ff" font-size="13" font-weight="500" text-anchor="start">Other</text>
 <text x="374" y="310" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="end">2.5%</text>
