@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="396" height="338"
  viewBox="0 0 396 338" role="img" aria-labelledby="title desc">
-<title id="title">GitHub stats and languages</title><desc id="desc">Stars earned: 49, Commits: 430, Pull requests: 28, Repositories: 60, Issues: 0, Merged PRs: 21, Java 91.38%, Jinja 1.81%, TypeScript 1.75%, Shell 1.44%, Go 1.17%, Other 2.46%</desc>
+<title id="title">GitHub stats and languages</title><desc id="desc">Stars earned: 49, Commits: 430, Pull requests: 31, Repositories: 64, Issues: 0, Merged PRs: 21, Java 91.38%, Jinja 1.81%, TypeScript 1.75%, Shell 1.44%, Go 1.17%, Other 2.46%</desc>
 <defs>
   <linearGradient id="activity" x2="0" y2="1">
     <stop stop-color="#5ce1c7"/><stop offset="1" stop-color="#207d86"/>
@@ -16,9 +16,9 @@
 <text x="22" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Stars earned</text>
 <text x="143" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">430</text>
 <text x="143" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Commits</text>
-<text x="264" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">28</text>
+<text x="264" y="73" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">31</text>
 <text x="264" y="92" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Pull requests</text>
-<text x="22" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">60</text>
+<text x="22" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">64</text>
 <text x="22" y="153" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Repositories</text>
 <text x="143" y="134" fill="#eaf2ff" font-size="23" font-weight="650" text-anchor="start">0</text>
 <text x="143" y="153" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="start">Issues</text>
