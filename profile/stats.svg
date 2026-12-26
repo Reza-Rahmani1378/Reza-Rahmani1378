@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="396" height="338"
  viewBox="0 0 396 338" role="img" aria-labelledby="title desc">
-<title id="title">All-time contributions</title><desc id="desc">850 public and private contributions. 2020: 1, 2021: 44, 2022: 277, 2023: 114, 2024: 6, 2025: 284, 2026: 124. Profile rank: B. Updated 2026-12-25 UTC.</desc>
+<title id="title">All-time contributions</title><desc id="desc">850 public and private contributions. 2020: 1, 2021: 44, 2022: 277, 2023: 114, 2024: 6, 2025: 284, 2026: 124. Profile rank: B. Updated 2026-12-26 UTC.</desc>
 <defs>
   <linearGradient id="activity" x2="0" y2="1">
     <stop stop-color="#5ce1c7"/><stop offset="1" stop-color="#207d86"/>
@@ -16,7 +16,7 @@
 <text x="23" y="107" fill="#aec1d6" font-size="13" font-weight="500" text-anchor="start">2020 – 2026  ·  Public + private</text>
 <g fill="none" stroke-width="5" transform="translate(333 57)">
 <circle r="32" stroke="#29364b"/>
-<circle r="32" stroke="#b5a2ff" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="81.71 202"/></g>
+<circle r="32" stroke="#b5a2ff" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="83.34 202"/></g>
 <text x="333" y="65" fill="#d4c9ff" font-size="23" font-weight="700" text-anchor="middle">B</text>
 <text x="333" y="108" fill="#aec1d6" font-size="12" font-weight="550" text-anchor="middle">Rank</text>
 <path d="M22 258H374" stroke="#283847" stroke-dasharray="3 4"/>
@@ -45,7 +45,7 @@
 <text x="348.86" y="280" fill="#b2c5da" font-size="13" font-weight="500" text-anchor="middle">2026</text>
 <path d="M22 298H374" stroke="#293b4a"/>
 <circle cx="26" cy="318" r="3.5" fill="#5ce1c7"/>
-<text x="37" y="323" fill="#b2c5da" font-size="12" font-weight="500" text-anchor="start">Updated 25 Dec 2026 UTC</text>
+<text x="37" y="323" fill="#b2c5da" font-size="12" font-weight="500" text-anchor="start">Updated 26 Dec 2026 UTC</text>
 <text x="374" y="323" fill="#b2c5da" font-size="12" font-weight="500" text-anchor="end">GitHub Actions</text>
 </g>
 </svg>
